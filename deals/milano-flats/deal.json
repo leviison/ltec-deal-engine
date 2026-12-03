@@ -1,0 +1,530 @@
+{
+  "schema_version": 12,
+  "meta": {
+    "slug": "milano-flats",
+    "name": "Milano Flats",
+    "sponsor": "Redstone Residential / Redstone Capital Partners",
+    "vehicle": "TBD: LTEC SPV or direct (modeled direct)",
+    "units": 48,
+    "status": "screening",
+    "summary": "284-bed (48-unit) private-bedroom student housing next to BYU-Idaho, built 2004; Redstone has managed it since 2018",
+    "location": "Rexburg, ID",
+    "context_doc": "claude.ai Project 'deal engine', doc claude/milano-flats.md",
+    "asset_class": "real_estate",
+    "documents": [
+      {
+        "key": "deck",
+        "title": "Milano Flats Investor Deck (25 pages)",
+        "path": "reference/Milano_Flats_Investor_Deck.pdf"
+      },
+      {
+        "key": "email",
+        "title": "Grant Collard email to Levi, Dec 2 2026",
+        "path": "reference/Redstone_email_2026-12-02.txt"
+      }
+    ],
+    "alternatives": [
+      {
+        "name": "Sponsor ops, exit at the 7.8% going-in cap",
+        "note": "The deck's operations, sold on Year-5 NOI at the cap it is bought at (2% costs). The deck's sale price implies about 6.5%.",
+        "set": {
+          "cases.sponsor.exit_method": "cap_rate",
+          "cases.sponsor.exit_cap": 0.078
+        }
+      },
+      {
+        "name": "Sponsor ops, exit at 7.0% (University View comp)",
+        "note": "The email's comp: University View - Rexburg sold at a 7% cap in January.",
+        "set": {
+          "cases.sponsor.exit_method": "cap_rate",
+          "cases.sponsor.exit_cap": 0.07
+        }
+      },
+      {
+        "name": "Interest only for all 5 years",
+        "note": "The email says the debt will be interest-only; the deck shows 2 years IO, then 30-year amortization.",
+        "set": {
+          "deal.loan_io_years": 5
+        }
+      },
+      {
+        "name": "Through an SPV, fully subscribed",
+        "note": "An SPV invests the check; {manager} commits part of it and manages it, outside members put in the rest at close. Built from {manager}'s SPV template for the current check and partners.",
+        "structure": "spv"
+      }
+    ],
+    "diligence": [
+      {
+        "item": "Sponsor model (Excel) and T-12",
+        "status": "open",
+        "note": "The deck gives no exit cap, selling costs or T-12 detail. Its net sale proceeds imply about a 6.5% cap on Year-5 NOI (6.6% even with no selling costs), against 7.8% going in and the 7.0% University View comp. Exit cap alone is worth about 3 points of IRR (16.3% vs 13.3% at 7.25%)."
+      },
+      {
+        "item": "Operating agreement / PPM / subscription agreement",
+        "status": "open",
+        "note": "Confirm the waterfall (deck: 6% pref, 80/20 to 12%, 70/30 to 15%, 60/40; Siena's Redstone OA §8.1 tops tier 2 at 14%), pref compounding, return of capital, AM fee basis (deck: 1% of equity; Siena OA §9.8: 1% of gross income), capital calls, GP removal."
+      },
+      {
+        "item": "Years 4-5 occupancy step",
+        "status": "open",
+        "note": "Deck p16: ~83% blended occupancy (99/98/70/30) in Years 1-3, then 12% physical + 1% economic vacancy in Years 4-5: rents jump 5.3% in Year 4 against 3% market growth, lifting the sale-year NOI. Worth about 1 point of IRR."
+      },
+      {
+        "item": "Loan terms",
+        "status": "open",
+        "note": "Deck: estimated new loan, 6.35%, 2 years IO, then 30-year amortization. Email: 'low-6's, interest-only'. Get the term sheet: lender, term, prepayment, rate lock, DSCR covenant. (5 years IO changes the IRR little: 16.31%.)"
+      },
+      {
+        "item": "Rents: $1,875 vs $2,000",
+        "status": "open",
+        "note": "Deck Year 1 uses $1,875/semester (Fall, Winter); the email says Fall is leasing at $2,000 with no renovations announced. Ask for the 2027 pre-lease report by bed and rate."
+      },
+      {
+        "item": "Renovation premium",
+        "status": "open",
+        "note": "$720K ($15K/unit x 48) for a $25/bed/month premium from Year 2. Scope, bids, timing, and who manages it (Redstone affiliate?)."
+      },
+      {
+        "item": "Property tax reassessment",
+        "status": "open",
+        "note": "Deck: $108K in Year 1 (0.82% of price), +3%/yr. Check the Madison County assessed value and levy after a sale at $13.25M."
+      },
+      {
+        "item": "Affiliate fees",
+        "status": "open",
+        "note": "Redstone is manager (3.0% of revenue, down from 3.5%), sponsor (2% acquisition fee $265K, 1% AM fee on equity) and GP (promote $1.50M in the deck case). Any construction-management or refinance fees?"
+      },
+      {
+        "item": "Occupancy history",
+        "status": "open",
+        "note": "Email: 'never had a vacancy during the Fall'; deck p4: over 97% each fall for 5 years; p6: fully pre-leased 6 straight years. Get rent rolls by semester since 2018, incl. Spring/Summer."
+      },
+      {
+        "item": "Market",
+        "status": "open",
+        "note": "BYU-Idaho approved housing 97.5% occupied Fall 2026 (99.2% Fall 2025); 16,244 beds; private rooms ~1,000. Enrollment outlook after the missionary-age change; any new approved private-room supply."
+      },
+      {
+        "item": "Price history",
+        "status": "open",
+        "note": "Under contract at $14.75M in the summer, now $13.25M (PSA Nov 16). Why the cut? DD ended Dec 1: is the deposit hard?"
+      },
+      {
+        "item": "Timeline",
+        "status": "open",
+        "note": "Commitments within ~10 days of Dec 2; webinar Dec 9, 5pm MST; funds due Jan 8; close Jan 15, 2027."
+      },
+      {
+        "item": "Vehicle",
+        "status": "open",
+        "note": "LTEC SPV or direct? Modeled direct with a $250K check (the deck's example)."
+      }
+    ],
+    "ui": {
+      "deal_short": "Milano",
+      "sponsor_short": "Redstone",
+      "primary_case": "base",
+      "location": "Rexburg, ID (BYU-Idaho)",
+      "loan_title": "Acquisition loan",
+      "loan_note": "Deck: $9,089,500 estimated new loan, 6.35%, 2 years interest-only, then 30-year amortization. Not yet locked.",
+      "workbooks": "the sponsor deck",
+      "eyebrow": "LP investment · screening",
+      "hide_crystallize": true,
+      "hide_assumption_fee": true,
+      "hold_note": "Holds past Year 5 grow every line at the case's long-run rate; the loan keeps amortizing.",
+      "footnote": "Annual-period IRR, as in the deck. At default inputs the sponsor case ties to the deck to the dollar: NOI, debt service and DSCR, asset management fee, cash flow by year, net sale proceeds, the waterfall (LP 16.3% / 1.98x, GP promote $1.50M) and the $250K example. The deck gives no exit cap or selling costs: the sale price is backed out of its net proceeds at an assumed 2% cost (about a 6.5% cap). No operating agreement received. Not legal, tax or investment advice.",
+      "hints": {
+        "investor.name": "Assumption",
+        "investor.check": "Deck example: $250K",
+        "deal.selling_cost_pct": "Assumed 2% (deck silent)",
+        "deal.disposition_fee_pct": "Deck: none listed",
+        "deal.annual_capex_reserves": "Deck: $500/unit",
+        "deal.hold_years": "Deck: 5-year hold (Jan 2032)",
+        "deal.refi.enabled": "Not in the plan",
+        "deal.refi.appraisal_cap": "0 = the case's own exit cap",
+        "deal.refi.dscr_min": "Caps the loan; 0 = no cap",
+        "deal.refi.rate": "Assumed 6.5%",
+        "deal.refi.cost_pct": "% of the new loan",
+        "waterfall.pref_rate": "Deck: 6.0% pref",
+        "waterfall.pref_compounds": "OA not received (Siena's OA: yes)",
+        "waterfall.return_of_capital": "Deck ties with any cash after pref",
+        "waterfall.residual_lp_share": "Deck: 60/40 above a 15% LP IRR",
+        "deal.asset_mgmt_fee_pct_of_income": "Deck: none on income",
+        "deal.asset_mgmt_fee_pct_of_equity": "Deck: 1.0% of invested equity",
+        "deal.loan_amount": "Deck: $9,089,500 (68.6% of price)",
+        "deal.loan_rate": "Deck 6.35%; payments imply 6.346%",
+        "deal.loan_io_years": "Deck: 2 years",
+        "deal.loan_amort_years": "Deck: 30 years (from its payment)",
+        "timing.first_distribution": "Deck: Apr 20, 2027",
+        "timing.siena_frequency": "Assumed quarterly",
+        "timing.sale_date": "Deck: Jan 2032",
+        "cases.sponsor.rent_growth_y6": "Deck: 3%/yr after Year 2",
+        "cases.sponsor.exit_cap": "Implied ~6.5% (deck silent)",
+        "cases.sponsor.sale_price": "Backed out of deck net proceeds",
+        "cases.custom.rent_growth_y6": "Deck: 3%/yr after Year 2",
+        "deal.exit_noi_basis": "Assumed Year-5 NOI"
+      }
+    }
+  },
+  "sources": {
+    "deal.purchase_price": "Deck p4 / p15: contract price $13.25M (email: cut from $14.75M)",
+    "deal.units": "Deck p13: 48 units ($15,000/unit CapEx; $500/unit reserves = $24,000). 284 private bedrooms (deck p1)",
+    "deal.loan_amount": "Deck p15: $9,089,500 'estimated new acquisition loan'",
+    "deal.loan_rate": "Deck p15: 6.35%. Its debt service ($576,820 IO; $678,412 amortizing, p17) implies 6.346%, used here",
+    "deal.annual_debt_service": "Deck p17: $576,820 in Years 1-2 (unused: debt service is IO then amortizing)",
+    "deal.debt_service_method": "Deck p15: 2 years interest-only; p17: $678,412 from Year 3 = 30-year monthly amortization",
+    "deal.loan_io_years": "Deck p15: 2 yr interest only",
+    "deal.loan_amort_years": "Deck p17: $678,412/yr from Year 3 ties to 30-year monthly amortization",
+    "deal.assumption_fee_pct": "Not applicable (new loan)",
+    "deal.annual_capex_reserves": "Deck p16: reserves of $500 per unit ($24,000) a year",
+    "deal.lp_equity": "Deck p17: total acquisition cost $14,991,890 less the $9,089,500 loan = $5,902,390 (deck p15: $5.9M raise)",
+    "deal.asset_mgmt_fee_pct_of_income": "None: deck p17 charges the fee on equity",
+    "deal.asset_mgmt_fee_pct_of_equity": "Deck p17: 1.0% annual asset management fee on invested equity ($59,024 a year)",
+    "deal.selling_cost_pct": "TODO: Assumption 2%; the deck gives no selling costs or exit cap (ask for the model)",
+    "deal.disposition_fee_pct": "Deck p17 lists no disposition fee",
+    "deal.hold_years": "Deck p15: 5-year hold",
+    "deal.underwritten_hold_years": "Deck p16-17: Years 1-5",
+    "deal.exit_noi_basis": "Assumption: Year-5 (trailing) NOI; the deck doesn't say",
+    "deal.reserves_returned_at_sale": "None stated",
+    "deal.below_noi_income": "None",
+    "deal.refi": "Not in the deck's plan; option, off. 6.5% / 65% LTV assumed",
+    "timing.mode": "'annual' = the deck's annual cash flows (p17); the tie-out uses it",
+    "timing.first_distribution": "Deck p19: first distribution Apr 20 (2027)",
+    "timing.siena_frequency": "Assumption: quarterly, as Redstone's Siena OA §8.1",
+    "timing.sale_date": "Deck p19: date of sale Jan 2032 (day assumed)",
+    "timing.vehicle_frequency": "Direct: pays when the sponsor pays",
+    "timing.vehicle_first_distribution": "Direct (unused)",
+    "timing.vehicle_holdback": "Direct: none",
+    "timing.vehicle_final_lag_months": "Direct: none",
+    "timing.acq_fee_after_first": "Direct: no fee",
+    "waterfall": "Deck p17: 6.0% pref to LP, then 80/20 to a 12.0% LP IRR, 70/30 to 15.0%, 60/40 thereafter (ties to the deck's LP cash to the dollar)",
+    "waterfall.pref_compounds": "TODO: OA not received. Siena's Redstone OA §8.1 compounds; no effect on the deck case (pref is always covered)",
+    "waterfall.return_of_capital": "TODO: OA not received. All cash after pref returns capital (Siena OA §8.1 style); ties to the deck",
+    "investor.name": "Assumption: LTEC Holdings, LLC",
+    "investor.check": "Assumption: the deck's $250K example (p18); email asks for commitments within 10 days",
+    "investor.side_letter": "None offered; terms are a placeholder",
+    "cases.sponsor": "Deck p16 Financials - Base Case (Years 1-5) and p17 cash flows; sale price backed out of p17's net proceeds",
+    "cases.custom": "Copy of the sponsor case",
+    "sensitivity.exit_caps": "Assumption: 6.25%-7.75% around the implied 6.5% exit and the 7.8% going-in cap",
+    "sensitivity.noi_factors": "Assumption: +/-10%",
+    "warehouse": "Assumption: LTEC invests directly (structure 'direct') until LTEC decides",
+    "warehouse.close_date": "Deck p19: target closing Jan 15 (2027); funds due Jan 8",
+    "warehouse.manager_waterfall": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
+    "warehouse.manager_loans": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
+    "warehouse.manager_vesting": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
+    "warehouse.structure": "Assumption: direct until LTEC decides how to hold Milano Flats",
+    "direct_investors": "None",
+    "cases.base": "LTEC assumption (Dec 2, 2026): sponsor rents through Year 3, then 3%/yr (removes the deck's Years 4-5 vacancy step from ~17% to 13%, p16); opex x1.03; 7.25% exit (email comp 7.0%, going-in 7.8%)",
+    "cases.downside": "LTEC assumption (Dec 2, 2026): rents x0.98 then +2.5%/yr; other income +2%/yr; opex x1.05 +3.5%/yr; 7.75% exit",
+    "cases.stress": "LTEC assumption (Dec 2, 2026): rents x0.97 flat; other income x0.95 flat; opex x1.07 +4%/yr; 8.25% exit"
+  },
+  "version": "milano-v1",
+  "as_of": "2026-12-02",
+  "deal": {
+    "purchase_price": 13250000,
+    "units": 48,
+    "loan_amount": 9089500.0,
+    "loan_rate": 0.06346003630562737,
+    "annual_debt_service": 576820,
+    "debt_service_method": "io_then_amortizing",
+    "loan_io_years": 2,
+    "loan_amort_years": 30,
+    "assumption_fee_pct": 0.0,
+    "annual_capex_reserves": 24000,
+    "lp_equity": 5902390,
+    "asset_mgmt_fee_pct_of_income": 0.0,
+    "asset_mgmt_fee_pct_of_equity": 0.01,
+    "selling_cost_pct": 0.02,
+    "disposition_fee_pct": 0.0,
+    "hold_years": 5,
+    "underwritten_hold_years": 5,
+    "exit_noi_basis": "trailing",
+    "reserves_returned_at_sale": 0.0,
+    "below_noi_income": {
+      "label": "None",
+      "amounts": [],
+      "sale_value": "none",
+      "npv_rate": 0.06,
+      "factor": 1.0,
+      "delay_years": 0
+    },
+    "refi": {
+      "enabled": false,
+      "year": 5,
+      "sizing": "ltv",
+      "ltv": 0.65,
+      "amount": 9089500.0,
+      "appraisal_cap": 0,
+      "dscr_min": 1.25,
+      "rate": 0.065,
+      "io_years": 0,
+      "amort_years": 30,
+      "cost_pct": 0.01,
+      "crystallize": false,
+      "crystallize_cost_pct": 0.02,
+      "side_letter_protects": false
+    }
+  },
+  "timing": {
+    "mode": "annual",
+    "first_distribution": "2027-04-20",
+    "siena_frequency": 4,
+    "sale_date": "2032-01-15",
+    "vehicle_frequency": 0,
+    "vehicle_first_distribution": "2027-04-20",
+    "vehicle_holdback": 0,
+    "vehicle_final_lag_months": 0,
+    "acq_fee_after_first": false
+  },
+  "waterfall": {
+    "pref_rate": 0.06,
+    "pref_compounds": true,
+    "return_of_capital": "all_cash",
+    "tiers": [
+      {
+        "lp_irr_hurdle": 0.12,
+        "lp_share": 0.8
+      },
+      {
+        "lp_irr_hurdle": 0.15,
+        "lp_share": 0.7
+      }
+    ],
+    "residual_lp_share": 0.6
+  },
+  "investor": {
+    "name": "LTEC Holdings, LLC",
+    "check": 250000,
+    "side_letter": {
+      "enabled": false,
+      "terms": {
+        "pref_rate": 0.08
+      }
+    }
+  },
+  "cases": {
+    "sponsor": {
+      "label": "Sponsor (deck)",
+      "kind": "custom",
+      "rents": [
+        1442740,
+        1559236,
+        1604034,
+        1688368,
+        1739019
+      ],
+      "other_income": [
+        210362,
+        216673,
+        223173,
+        229868,
+        236764
+      ],
+      "opex": [
+        604774,
+        620644,
+        637661,
+        657877,
+        677614
+      ],
+      "capex": [
+        24000,
+        24000,
+        24000,
+        24000,
+        24000
+      ],
+      "rent_growth_y6": 0.03,
+      "other_income_growth_y6": 0.03,
+      "opex_growth_y6": 0.03,
+      "exit_method": "sale_price",
+      "exit_cap": 0.064863,
+      "sale_price": 20014161.60764649,
+      "note": "The deck's Years 1-5 (p16: total rents after vacancy, other income, operating expenses incl. Redstone's management fee and taxes; $500/unit reserves). Sale at the end of Year 5 at the price that gives the deck's $10,859,129 net of the loan, after 2% selling costs (assumed; the deck gives neither cap rate nor costs): about a 6.5% cap on Year-5 NOI, against 7.8% going in."
+    },
+    "base": {
+      "label": "Adjusted Base",
+      "rent_factor": 1.0,
+      "rent_adjust": [
+        0,
+        0,
+        0,
+        -36212.98,
+        -37299.33
+      ],
+      "rent_path": "source",
+      "rent_growth": 0.03,
+      "other_income_factor": 1.0,
+      "other_income_path": "source",
+      "other_income_growth": 0.03,
+      "opex_factor": 1.03,
+      "opex_path": "source",
+      "opex_growth": 0.03,
+      "opex_add": 0,
+      "opex_add_start_year": 2,
+      "opex_add_growth": 0.03,
+      "note": "Sponsor's rents through Year 3 (incl. the $25/bed renovation premium), then 3%/yr: no step-up from ~83% to ~87% occupancy in Years 4-5 (deck p16). Expenses 3% higher. Exit at a 7.25% cap on Year-5 NOI: between the 7.0% University View comp and the 7.8% going-in cap, for a building 28 years old at sale.",
+      "kind": "derived",
+      "from": "sponsor",
+      "exit_cap": 0.0725
+    },
+    "downside": {
+      "label": "Downside",
+      "rent_factor": 0.98,
+      "rent_adjust": [],
+      "rent_path": "growth",
+      "rent_growth": 0.025,
+      "other_income_factor": 1.0,
+      "other_income_path": "growth",
+      "other_income_growth": 0.02,
+      "opex_factor": 1.05,
+      "opex_path": "growth",
+      "opex_growth": 0.035,
+      "opex_add": 0,
+      "opex_add_start_year": 2,
+      "opex_add_growth": 0.03,
+      "note": "Renovation premium mostly missed: rents 2% below the sponsor's Year 1, then 2.5%/yr (no Year-2 jump, no Years 4-5 occupancy step). Other income +2%/yr. Expenses 5% higher, growing 3.5% (e.g. a reassessment at the purchase price). Exit at 7.75%, about the going-in cap.",
+      "kind": "derived",
+      "from": "sponsor",
+      "exit_cap": 0.0775
+    },
+    "stress": {
+      "label": "Stress",
+      "rent_factor": 0.97,
+      "rent_adjust": [],
+      "rent_path": "growth",
+      "rent_growth": 0.0,
+      "other_income_factor": 0.95,
+      "other_income_path": "growth",
+      "other_income_growth": 0.0,
+      "opex_factor": 1.07,
+      "opex_path": "growth",
+      "opex_growth": 0.04,
+      "opex_add": 0,
+      "opex_add_start_year": 2,
+      "opex_add_growth": 0.03,
+      "note": "Enrollment slips (approved housing already eased from 99.2% to 97.5% occupied in Fall 2026): rents 3% below the sponsor's Year 1 and flat for five years, other income 5% lower and flat, expenses 7% higher growing 4%. Exit at 8.25%.",
+      "kind": "derived",
+      "from": "sponsor",
+      "exit_cap": 0.0825
+    },
+    "custom": {
+      "label": "Custom",
+      "kind": "custom",
+      "rents": [
+        1442740,
+        1559236,
+        1604034,
+        1688368,
+        1739019
+      ],
+      "other_income": [
+        210362,
+        216673,
+        223173,
+        229868,
+        236764
+      ],
+      "opex": [
+        604774,
+        620644,
+        637661,
+        657877,
+        677614
+      ],
+      "capex": [
+        24000,
+        24000,
+        24000,
+        24000,
+        24000
+      ],
+      "rent_growth_y6": 0.03,
+      "other_income_growth_y6": 0.03,
+      "opex_growth_y6": 0.03,
+      "exit_method": "sale_price",
+      "exit_cap": 0.064863,
+      "sale_price": 20014161.60764649,
+      "note": "Starts as the sponsor's deck case. Edit any year, or start from another case.",
+      "built_from": "sponsor"
+    }
+  },
+  "sensitivity": {
+    "exit_caps": [
+      0.0625,
+      0.065,
+      0.0675,
+      0.07,
+      0.0725,
+      0.075,
+      0.0775
+    ],
+    "noi_factors": [
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1
+    ]
+  },
+  "warehouse": {
+    "names": {
+      "vehicle": "LTEC (direct)",
+      "manager": "LTEC",
+      "buyers": "New members"
+    },
+    "close_date": "2027-01-15",
+    "unit_price": 1000.0,
+    "reserve": 0.0,
+    "manager_commitment": 250000.0,
+    "manager_reserve": 0.0,
+    "admin_cost_per_year": 0.0,
+    "admin_cost_method": "fixed",
+    "admin_cost_pct": 0,
+    "acq_fee_pct": 0.0,
+    "mgmt_fee_pct": 0.0,
+    "member_hurdle_irr": 0.08,
+    "hurdle_type": "compound",
+    "hurdle_basis": "pooled",
+    "promote": 0.0,
+    "warehouse_promote": 0.0,
+    "promote_on_manager_units": true,
+    "people": [
+      {
+        "id": "levi",
+        "name": "Levi",
+        "amount": 0.0,
+        "role": "member",
+        "manager_capital": 125000.0,
+        "manager_share": 0.5,
+        "loan_rate": 0.08
+      },
+      {
+        "id": "thaxter",
+        "name": "Thaxter",
+        "amount": 0.0,
+        "role": "member",
+        "manager_capital": 125000.0,
+        "manager_share": 0.5,
+        "loan_rate": 0.08
+      }
+    ],
+    "selldown": {
+      "credit_distributions": true,
+      "tranches": []
+    },
+    "manager_transfers": [],
+    "manager_waterfall": {
+      "enabled": false,
+      "pref": 0.08,
+      "pref_type": "compound",
+      "tiers": [],
+      "residual_capital_share": 0.0
+    },
+    "manager_loans": [],
+    "manager_vesting": [],
+    "_manager_split_note": "LTEC's own terms between its partners (issue #9), all off by default. manager_waterfall: all manager cash is pooled; capital holders get capital back plus `pref` first, then each tier gives capital_share to capital holders until they reach to_irr, residual_capital_share above that; the rest goes by fees & promote shares. manager_loans: a partner funds part of another's manager capital; the borrower's manager cash repays it first; recourse = any balance is paid at the end, else forgiven. manager_vesting: fees & promote share vests over `years` from close after `cliff_years`; on `leaves` the unvested part goes to the other partners pro rata.",
+    "structure": "direct"
+  },
+  "direct_investors": []
+}

@@ -1010,6 +1010,7 @@ function renderRedstoneInputs() {
     ...wf.tiers.flatMap((_, i) => tierF(i)),
     F("waterfall.residual_lp_share", "Above the last tier: LP share", "pct"),
     F("deal.asset_mgmt_fee_pct_of_income", "Asset management fee", "pct", "OA §9.8: 1% of gross income"),
+    F("deal.asset_mgmt_fee_pct_of_equity", "Asset management fee on equity", "pct", "Yearly, as a share of LP equity"),
   ];
   sec.innerHTML = `<h3>${esc(UI.sponsor_short)} terms</h3><p class="note" style="margin:0">The ${esc(UI.deal_short)} LP waterfall and ${esc(UI.sponsor_short)}'s fee. Changes apply to every case and flow through to ${esc(inputs.warehouse.names.vehicle)} and every investor.${wf.tiers.length ? "" : " No IRR tiers: everything above the pref splits at the residual share."}</p>${fields.map(fieldHTML).join("")}`;
   fields.forEach((f) => bindField(sec.querySelector(`[data-path="${f.path}"]`), f));
@@ -1019,13 +1020,16 @@ function renderLoanInputs() {
   const fields = [
     F("deal.loan_amount", `${UI.loan_title} balance`, "usd"),
     F("deal.loan_rate", "Interest rate", "pct", "Deck: 4.79% fixed, interest-only"),
-    Object.assign(F("deal.debt_service_method", "Debt service", "select", null, [["fixed", "Fixed amount"], ["interest_only", "Balance × rate"]]), { rerender: true, after: renderLoanInputs }),
+    Object.assign(F("deal.debt_service_method", "Debt service", "select", null, [["fixed", "Fixed amount"], ["interest_only", "Balance × rate"], ["io_then_amortizing", "Interest only, then amortizing"]]), { rerender: true, after: renderLoanInputs }),
     F("deal.annual_debt_service", "Debt service per year", "usd", "Deck: $467,935"),
+    Object.assign(F("deal.loan_io_years", "Interest-only years", "select", "Then a level monthly payment", [0, 1, 2, 3, 4, 5, 7, 10].map((y) => [y, `${y} yr`])), { num: true }),
+    Object.assign(F("deal.loan_amort_years", "Amortization", "select", null, [20, 25, 30, 35, 40].map((y) => [y, `${y} years`])), { num: true }),
     F("deal.assumption_fee_pct", "Assumption fee", "pct", "% of the balance, paid from Year-1 cash"),
   ];
   sec.innerHTML = `<h3>${esc(UI.loan_title)}</h3><p class="note" style="margin:0">${UI.loan_note ? esc(UI.loan_note) + " " : ""}Pick “Balance × rate” to test a different rate.</p>${fields.map(fieldHTML).join("")}<div class="readout" id="loanReadout"></div>`;
   fields.forEach((f) => bindField(sec.querySelector(`[data-path="${f.path}"]`), f));
-  sec.querySelector('[data-path="deal.annual_debt_service"]').hidden = d.debt_service_method === "interest_only";
+  sec.querySelector('[data-path="deal.annual_debt_service"]').hidden = d.debt_service_method !== "fixed";
+  ["deal.loan_io_years", "deal.loan_amort_years"].forEach((pth) => { sec.querySelector(`[data-path="${pth}"]`).hidden = d.debt_service_method !== "io_then_amortizing"; });
   if (!d.assumption_fee_pct && UI.hide_assumption_fee) sec.querySelector('[data-path="deal.assumption_fee_pct"]').hidden = true;
   if (results) updateLoanReadout();
   markChanged();
@@ -1033,11 +1037,12 @@ function renderLoanInputs() {
 function updateLoanReadout() {
   const d = inputs.deal, el = document.getElementById("loanReadout");
   const ds = results.cases[PRIMARY].operations.debt_service[0], fee = (d.assumption_fee_pct || 0) * d.loan_amount;
-  if (el) el.innerHTML = `Debt service used: ${fmt.usd(ds)}/yr (${fmt.pct(ds / d.loan_amount, 2)} of the balance)${fee ? `<br>Assumption fee: ${fmt.usd(fee)} in Year 1` : ""}`;
+  const dsAll = results.cases[PRIMARY].operations.debt_service, steps = dsAll.some((x) => Math.abs(x - ds) > 0.5);
+  if (el) el.innerHTML = `Debt service used: ${fmt.usd(ds)}/yr (${fmt.pct(ds / d.loan_amount, 2)} of the balance)${steps ? ` in Year 1; ${dsAll.map((x) => fmt.usdk(x)).join(" · ")} by year` : ""}${fee ? `<br>Assumption fee: ${fmt.usd(fee)} in Year 1` : ""}`;
   document.getElementById("factUnits").innerHTML = `<b>${d.units}</b> units${UI.location ? " · " + esc(UI.location) : ""}`;
   document.getElementById("factPrice").innerHTML = `Price <b class="num">${fmt.usdk(d.purchase_price)}</b>`;
   document.getElementById("factEquity").innerHTML = `LP equity <b class="num">${fmt.usdk(d.lp_equity)}</b>`;
-  document.getElementById("factLoan").innerHTML = `${esc(UI.loan_title)} <b class="num">${fmt.usdk(d.loan_amount)}</b> @ ${fmt.pct(d.debt_service_method === "interest_only" ? d.loan_rate : ds / d.loan_amount, 2)} IO`;
+  document.getElementById("factLoan").innerHTML = `${esc(UI.loan_title)} <b class="num">${fmt.usdk(d.loan_amount)}</b> @ ${fmt.pct(d.debt_service_method === "fixed" ? ds / d.loan_amount : d.loan_rate, 2)} ${d.debt_service_method === "io_then_amortizing" ? `${d.loan_io_years}-yr IO, ${d.loan_amort_years}-yr amort.` : "IO"}`;
   const wf = inputs.waterfall, pc = (x) => `${Math.round(x * 100)}`;
   const ps = (x) => { const v = Math.round(x * 1000) / 10; return (v % 1 ? v.toFixed(1) : v.toFixed(0)) + "%"; };
   document.getElementById("factWaterfall").innerHTML = waterfallText(wf, true);
@@ -1543,8 +1548,8 @@ function railHome(path) {
   if (path.startsWith("investor.")) return ["sec-investor"];
   if (["exit_noi_basis", "reserves_returned_at_sale", "below_noi_income", "selling_cost_pct", "disposition_fee_pct", "annual_capex_reserves", "units"].some(d)) return ["sec-sale"];
   if (path.startsWith("timing")) return ["sec-timing"];
-  if (path.startsWith("waterfall") || d("asset_mgmt_fee_pct_of_income") || d("lp_equity")) return ["sec-redstone"];
-  if (["loan_amount", "loan_rate", "debt_service_method", "annual_debt_service", "assumption_fee_pct"].some(d)) return ["sec-loan"];
+  if (path.startsWith("waterfall") || d("asset_mgmt_fee_pct_of_income") || d("asset_mgmt_fee_pct_of_equity") || d("lp_equity")) return ["sec-redstone"];
+  if (["loan_amount", "loan_rate", "debt_service_method", "annual_debt_service", "loan_io_years", "loan_amort_years", "assumption_fee_pct"].some(d)) return ["sec-loan"];
   if (d("hold_years") || d("refi")) return ["sec-hold"];
   if (path.startsWith("direct_investors")) return ["sec-direct"];
   if (path.startsWith("cases")) return ["sec-cases"];
@@ -1572,8 +1577,8 @@ function railSummaries() {
                  w.manager_vesting.length ? `${w.manager_vesting.length} vesting` : "",
                  w.manager_transfers.length ? `${w.manager_transfers.length} buy-in${w.manager_transfers.length > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · "),
     "sec-timing": t.mode === "schedule" ? `${UI.sponsor_short} schedule · ${UI.deal_short} ${freq[t.siena_frequency]} · ${n.vehicle} ${freq[t.vehicle_frequency]}` : "Annual (workbook convention)",
-    "sec-redstone": `${ps(wf.pref_rate)} pref → ${wf.tiers.map((x) => `${Math.round(x.lp_share * 100)}/${100 - Math.round(x.lp_share * 100)} to ${ps(x.lp_irr_hurdle)}`).join(" → ")} → ${Math.round(wf.residual_lp_share * 100)}/${100 - Math.round(wf.residual_lp_share * 100)} · ${ps(d.asset_mgmt_fee_pct_of_income)} AM fee`,
-    "sec-loan": `${fmt.usdk(d.loan_amount)} @ ${fmt.pct(d.loan_rate, 2)} · ${d.debt_service_method === "interest_only" ? "balance × rate" : "fixed debt service"}${d.assumption_fee_pct ? ` · ${ps(d.assumption_fee_pct)} assumption fee` : ""}`,
+    "sec-redstone": `${ps(wf.pref_rate)} pref → ${wf.tiers.map((x) => `${Math.round(x.lp_share * 100)}/${100 - Math.round(x.lp_share * 100)} to ${ps(x.lp_irr_hurdle)}`).join(" → ")} → ${Math.round(wf.residual_lp_share * 100)}/${100 - Math.round(wf.residual_lp_share * 100)} · ${d.asset_mgmt_fee_pct_of_equity ? `${d.asset_mgmt_fee_pct_of_income ? ps(d.asset_mgmt_fee_pct_of_income) + " of income + " : ""}${ps(d.asset_mgmt_fee_pct_of_equity)} of equity` : ps(d.asset_mgmt_fee_pct_of_income)} AM fee`,
+    "sec-loan": `${fmt.usdk(d.loan_amount)} @ ${fmt.pct(d.loan_rate, 2)} · ${d.debt_service_method === "interest_only" ? "balance × rate" : d.debt_service_method === "io_then_amortizing" ? `${d.loan_io_years} yr IO, then ${d.loan_amort_years}-yr amortization` : "fixed debt service"}${d.assumption_fee_pct ? ` · ${ps(d.assumption_fee_pct)} assumption fee` : ""}`,
     "sec-variants": activeVariant == null ? "Defaults" : E.fillLabel((META.alternatives[activeVariant] || {}).name, inputs),
     "sec-hold": `Sell end of Year ${d.hold_years} (${+inputs.warehouse.close_date.slice(0, 4) + d.hold_years})` + (rf.enabled && d.hold_years > 1 ? ` · refinance Year ${rf.year}${rf.crystallize ? " + crystallize" : ""}` : " · no refinance"),
     "sec-direct": di.length ? `${di.length} investor${di.length > 1 ? "s" : ""} · ${fmt.usdk(sum(di.map((x) => x.check)))}` : "None",
@@ -2845,8 +2850,9 @@ function inputDigest(inp) {
   const d = inp.deal, wf = inp.waterfall;
   return {
     purchase_price: d.purchase_price, units: d.units, loan: d.loan_amount, loan_rate: d.loan_rate, lp_equity: r0(d.lp_equity),
+    debt_service_method: d.debt_service_method, ...(d.debt_service_method === "io_then_amortizing" ? { loan_io_years: d.loan_io_years, loan_amort_years: d.loan_amort_years } : {}),
     hold_years: d.hold_years, selling_cost_pct: d.selling_cost_pct, disposition_fee_pct: d.disposition_fee_pct,
-    asset_mgmt_fee_pct_of_income: d.asset_mgmt_fee_pct_of_income, waterfall: waterfallText(wf), waterfall_inputs: wf,
+    asset_mgmt_fee_pct_of_income: d.asset_mgmt_fee_pct_of_income, asset_mgmt_fee_pct_of_equity: d.asset_mgmt_fee_pct_of_equity || 0, waterfall: waterfallText(wf), waterfall_inputs: wf,
     our_check: inp.investor.check, side_letter: inp.investor.side_letter,
     below_noi_income: d.below_noi_income.amounts.length ? { label: d.below_noi_income.label, per_year: d.below_noi_income.amounts[0], sale_value: d.below_noi_income.sale_value, npv_rate: d.below_noi_income.npv_rate } : null,
     refinance: d.refi.enabled ? d.refi : "off",
@@ -3937,7 +3943,7 @@ function buildPdf(st) {
     y = pdfChart(doc, M, y, W - 2 * M, 150, st.runs.map(({ k, r }) => { let cum = -st.inp.investor.check; return { label: r.label, rgb: CASE_RGB[k] || [90, 90, 90], pts: [cum, ...r.investor.distributions.map((v) => (cum += v))] }; }), (i) => (i ? "Y" + i : "Close")) + 8;
     h2("Terms");
     bullets([`Waterfall: ${waterfallText(st.inp.waterfall)}${st.inp.waterfall.return_of_capital === "capital_events" ? " (capital back from the sale only)" : ""}.`,
-      `Fees: asset management ${fmt.pct(d.asset_mgmt_fee_pct_of_income, 1)} of income; disposition ${fmt.pct(d.disposition_fee_pct, 1)}; selling costs ${fmt.pct(d.selling_cost_pct, 1)}.`,
+      `Fees: asset management ${fmt.pct(d.asset_mgmt_fee_pct_of_income, 1)} of income${d.asset_mgmt_fee_pct_of_equity ? ` + ${fmt.pct(d.asset_mgmt_fee_pct_of_equity, 1)} of LP equity` : ""}; disposition ${fmt.pct(d.disposition_fee_pct, 1)}; selling costs ${fmt.pct(d.selling_cost_pct, 1)}.`,
       `Hold ${d.hold_years} years; ${d.refi.enabled ? `refinance at the end of Year ${d.refi.year}` : "no refinance"}.`,
       ...(d.below_noi_income.amounts.length ? [`${d.below_noi_income.label}: ${fmt.usdk(d.below_noi_income.amounts[0])}/yr below NOI; at sale ${d.below_noi_income.sale_value === "npv" ? `valued at ${fmt.pct(d.below_noi_income.npv_rate, 0)}` : "not valued"} (per case overrides may differ).`] : [])]);
     const vr = vehicleRows(st.inp, st.runs);

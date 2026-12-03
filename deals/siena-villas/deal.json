@@ -1,5 +1,5 @@
 {
-  "schema_version": 11,
+  "schema_version": 12,
   "meta": {
     "slug": "siena-villas",
     "name": "Siena Villas",
@@ -398,7 +398,10 @@
     "warehouse.manager_waterfall": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
     "warehouse.manager_loans": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
     "warehouse.manager_vesting": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
-    "warehouse.structure": "SV26 memo (Nov 3): an SPV with LTEC's commitment and a warehouse sold down to new members; values are SV26's own."
+    "warehouse.structure": "SV26 memo (Nov 3): an SPV with LTEC's commitment and a warehouse sold down to new members; values are SV26's own.",
+    "deal.loan_io_years": "Unused unless debt service is io_then_amortizing (schema 12)",
+    "deal.loan_amort_years": "Unused unless debt service is io_then_amortizing (schema 12)",
+    "deal.asset_mgmt_fee_pct_of_equity": "None: the fee is a share of income (schema 12 default 0)"
   },
   "version": "v24-code",
   "as_of": "2026-11-04",
@@ -409,6 +412,8 @@
     "loan_rate": 0.0479,
     "annual_debt_service": 467935,
     "debt_service_method": "fixed",
+    "loan_io_years": 0,
+    "loan_amort_years": 30,
     "assumption_fee_pct": 0.0,
     "_loan_note": "debt_service_method 'fixed' uses annual_debt_service (deck, $467,935); 'interest_only' = loan_amount x loan_rate, so a different assumed rate flows through. assumption_fee_pct of loan_amount is paid from Year-1 cash. Terms are open diligence item #1.",
     "annual_capex_reserves": 40500,
@@ -418,6 +423,7 @@
     "preferred_units": 10300,
     "sponsor_common_units": 2575,
     "asset_mgmt_fee_pct_of_income": 0.01,
+    "asset_mgmt_fee_pct_of_equity": 0.0,
     "selling_cost_pct": 0.02,
     "disposition_fee_pct": 0.0,
     "hold_years": 5,

@@ -186,6 +186,25 @@ def case_lines(case: dict, deal: dict, n: int, cases: dict | None = None):
     return r_all, o_all, x_all, (capex_in + [capex_in[-1]] * n)[:n]
 
 
+def loan_schedule(loan: float, rate: float, io_years: int, amort_years: int, years: int) -> list[tuple[float, float]]:
+    """(debt service, balance at year end) for years 1..years: interest only for io_years, then a level monthly
+    payment that amortizes the loan over amort_years."""
+    m = rate / 12
+    n = max(1, amort_years) * 12
+    pmt = loan * m / (1 - (1 + m) ** -n) if m > 0 else loan / n
+    out, bal = [], loan
+    for y in range(1, years + 1):
+        if y <= io_years:
+            out.append((bal * rate, bal))
+            continue
+        paid = 0.0
+        for _ in range(12):
+            paid += pmt
+            bal -= pmt - bal * m
+        out.append((paid, bal))
+    return out
+
+
 def case_operations(case: dict, deal: dict, cases: dict | None = None) -> dict:
     """Annual P&L for Years 1..H plus the NOI a buyer prices, with the debt schedule - the loan, or a refinance at
     the end of year R. Past the underwritten years every line grows at the case's long-run rate."""
@@ -201,12 +220,19 @@ def case_operations(case: dict, deal: dict, cases: dict | None = None) -> dict:
     income = [r + o for r, o in zip(rents, oi)]
     noi = [i - e for i, e in zip(income, opex)]
     capex = cx_all[:H]
-    am_fee = [i * deal["asset_mgmt_fee_pct_of_income"] for i in income]
+    # asset management fee: a share of income, plus (schema 12) a share of the LP equity each year
+    am_eq = deal.get("asset_mgmt_fee_pct_of_equity", 0.0) * deal["lp_equity"]
+    am_fee = [i * deal["asset_mgmt_fee_pct_of_income"] + am_eq for i in income]
     assume = [deal.get("assumption_fee_pct", 0.0) * deal["loan_amount"]] + [0.0] * (H - 1)
 
     # ---- debt: the assumed interest-only loan, optionally refinanced at the end of year R
     loan0 = deal["loan_amount"]
-    ds0 = loan0 * deal["loan_rate"] if deal.get("debt_service_method") == "interest_only" else deal["annual_debt_service"]
+    method = deal.get("debt_service_method")
+    ds0 = loan0 * deal["loan_rate"] if method == "interest_only" else deal["annual_debt_service"]
+    # schema 12: interest only for loan_io_years, then a level monthly payment over loan_amort_years (the sponsor
+    # models' convention: 12 monthly payments a year, balance stepped down monthly)
+    sched = loan_schedule(loan0, deal["loan_rate"], int(deal.get("loan_io_years", 0)),
+                          int(deal.get("loan_amort_years", 30)), H) if method == "io_then_amortizing" else None
     ds, bal_end, refi_net = [], [], [0.0] * H
     rf = deal.get("refi") or {}
     R = int(rf.get("year", 0)) if rf.get("enabled") else 0
@@ -223,10 +249,12 @@ def case_operations(case: dict, deal: dict, cases: dict | None = None) -> dict:
             loan_dscr = noi_all[R] / rf["dscr_min"] / pay_rate
             loan = min(loan, loan_dscr)
         costs = loan * rf["cost_pct"]
-        refi_net[R - 1] = loan - loan0 - costs
+        payoff = loan_schedule(loan0, deal["loan_rate"], int(deal.get("loan_io_years", 0)),
+                               int(deal.get("loan_amort_years", 30)), R)[R - 1][1] if method == "io_then_amortizing" else loan0
+        refi_net[R - 1] = loan - payoff - costs
         refi = {"year": R, "appraisal_cap": cap, "appraised_value": value, "noi_basis": noi_all[R],
                 "loan": loan, "loan_dscr_limit": loan_dscr, "ltv": loan / value, "costs": costs,
-                "payoff_old": loan0, "net_proceeds": refi_net[R - 1], "rate": rate}
+                "payoff_old": payoff, "net_proceeds": refi_net[R - 1], "rate": rate}
     bal = loan0
     amort_pay = refi["loan"] * factor if refi else 0.0  # level payment once amortization starts
     for y in range(1, H + 1):
@@ -236,6 +264,8 @@ def case_operations(case: dict, deal: dict, cases: dict | None = None) -> dict:
             else:
                 pay = amort_pay
                 bal -= pay - bal * rate
+        elif sched:
+            pay, bal = sched[y - 1]
         else:
             pay = ds0
         if refi and y == R:

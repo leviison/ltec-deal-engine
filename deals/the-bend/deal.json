@@ -1,5 +1,5 @@
 {
-  "schema_version": 11,
+  "schema_version": 12,
   "meta": {
     "slug": "the-bend",
     "name": "The Bend",
@@ -322,7 +322,10 @@
     "warehouse.manager_waterfall": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
     "warehouse.manager_loans": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
     "warehouse.manager_vesting": "Assumption: off. LTEC's operating agreement between its partners is not drafted yet; set from its terms (issue #9).",
-    "warehouse.structure": "Assumption: direct until LTEC decides whether to hold The Bend through an SPV (see variants)."
+    "warehouse.structure": "Assumption: direct until LTEC decides whether to hold The Bend through an SPV (see variants).",
+    "deal.loan_io_years": "Unused unless debt service is io_then_amortizing (schema 12)",
+    "deal.loan_amort_years": "Unused unless debt service is io_then_amortizing (schema 12)",
+    "deal.asset_mgmt_fee_pct_of_equity": "None: the fee is a share of income (schema 12 default 0)"
   },
   "version": "bend-v1",
   "as_of": "2026-11-04",
@@ -333,10 +336,13 @@
     "loan_rate": 0.0584,
     "annual_debt_service": 2277600,
     "debt_service_method": "interest_only",
+    "loan_io_years": 0,
+    "loan_amort_years": 30,
     "assumption_fee_pct": 0.0,
     "annual_capex_reserves": 78000,
     "lp_equity": 16803171.790371783,
     "asset_mgmt_fee_pct_of_income": 0.02,
+    "asset_mgmt_fee_pct_of_equity": 0.0,
     "selling_cost_pct": 0.03,
     "disposition_fee_pct": 0.01,
     "hold_years": 5,
