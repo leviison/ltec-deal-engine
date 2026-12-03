@@ -21,7 +21,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 11
+      "const": 12
     },
     "meta": {
       "type": "object",
@@ -195,7 +195,10 @@
         "refi",
         "exit_noi_basis",
         "reserves_returned_at_sale",
-        "below_noi_income"
+        "below_noi_income",
+        "loan_io_years",
+        "loan_amort_years",
+        "asset_mgmt_fee_pct_of_equity"
       ],
       "properties": {
         "purchase_price": {
@@ -220,7 +223,8 @@
         "debt_service_method": {
           "enum": [
             "fixed",
-            "interest_only"
+            "interest_only",
+            "io_then_amortizing"
           ]
         },
         "assumption_fee_pct": {
@@ -358,6 +362,21 @@
               "description": "years the whole schedule starts late"
             }
           }
+        },
+        "loan_io_years": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "io_then_amortizing: years of interest only before amortization starts"
+        },
+        "loan_amort_years": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "io_then_amortizing: amortization period in years (level monthly payment)"
+        },
+        "asset_mgmt_fee_pct_of_equity": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Annual asset management fee as a share of LP equity (on top of any share of income)"
         }
       }
     },

@@ -102,6 +102,21 @@
     return [rAll, oAll, xAll, capexIn.concat(Array(n).fill(capexIn[capexIn.length - 1])).slice(0, n)];
   }
 
+  function loanSchedule(loan, rate, ioYears, amortYears, years) {
+    // [debt service, balance at year end] for years 1..years: interest only for ioYears, then a level monthly
+    // payment that amortizes the loan over amortYears (see core.py)
+    const m = rate / 12, n = Math.max(1, amortYears) * 12;
+    const pmt = m > 0 ? loan * m / (1 - Math.pow(1 + m, -n)) : loan / n;
+    const out = []; let bal = loan;
+    for (let y = 1; y <= years; y++) {
+      if (y <= ioYears) { out.push([bal * rate, bal]); continue; }
+      let paid = 0;
+      for (let k = 0; k < 12; k++) { paid += pmt; bal -= pmt - bal * m; }
+      out.push([paid, bal]);
+    }
+    return out;
+  }
+
   function caseOperations(c, deal, cases) {
     const H = holdYears(deal), Y = uwYears(deal), n = Math.max(H + 1, Y + 1);
     const [rAll, oAll, xAll, cxAll] = caseLines(c, deal, n, cases);
@@ -112,12 +127,18 @@
     const income = rents.map((r, i) => r + oi[i]);
     const noi = income.map((x, i) => x - opex[i]);
     const capex = cxAll.slice(0, H);
-    const am = income.map((x) => x * deal.asset_mgmt_fee_pct_of_income);
+    // asset management fee: a share of income, plus (schema 12) a share of the LP equity each year
+    const amEq = (deal.asset_mgmt_fee_pct_of_equity || 0) * deal.lp_equity;
+    const am = income.map((x) => x * deal.asset_mgmt_fee_pct_of_income + amEq);
     const assume = [(deal.assumption_fee_pct || 0) * deal.loan_amount].concat(Array(H - 1).fill(0));
 
     // ---- debt: the assumed interest-only loan, optionally refinanced at the end of year R
     const loan0 = deal.loan_amount;
-    const ds0 = deal.debt_service_method === "interest_only" ? loan0 * deal.loan_rate : deal.annual_debt_service;
+    const method = deal.debt_service_method;
+    const ds0 = method === "interest_only" ? loan0 * deal.loan_rate : deal.annual_debt_service;
+    // schema 12: interest only for loan_io_years, then a level monthly payment over loan_amort_years (see core.py)
+    const ioY = Math.trunc(deal.loan_io_years || 0), amY = Math.trunc(deal.loan_amort_years ?? 30);
+    const sched = method === "io_then_amortizing" ? loanSchedule(loan0, deal.loan_rate, ioY, amY, H) : null;
     const ds = [], balEnd = [], refiNet = Array(H).fill(0);
     const rf = deal.refi || {};
     const R = rf.enabled ? Math.trunc(rf.year || 0) : 0;
@@ -131,9 +152,10 @@
       const payRate = io > 0 ? rate : factor;
       if ((rf.dscr_min || 0) > 0 && payRate > 0) { loanDscr = noiAll[R] / rf.dscr_min / payRate; loan = Math.min(loan, loanDscr); }
       const costs = loan * rf.cost_pct;
-      refiNet[R - 1] = loan - loan0 - costs;
+      const payoff = method === "io_then_amortizing" ? loanSchedule(loan0, deal.loan_rate, ioY, amY, R)[R - 1][1] : loan0;
+      refiNet[R - 1] = loan - payoff - costs;
       refi = { year: R, appraisal_cap: cap, appraised_value: value, noi_basis: noiAll[R], loan, loan_dscr_limit: loanDscr,
-               ltv: loan / value, costs, payoff_old: loan0, net_proceeds: refiNet[R - 1], rate };
+               ltv: loan / value, costs, payoff_old: payoff, net_proceeds: refiNet[R - 1], rate };
     }
     let bal = loan0;
     const amortPay = refi ? refi.loan * factor : 0;  // level payment once amortization starts
@@ -142,7 +164,8 @@
       if (refi && y > R) {
         if (y - R <= io) pay = bal * rate;
         else { pay = amortPay; bal -= pay - bal * rate; }
-      } else pay = ds0;
+      } else if (sched) [pay, bal] = sched[y - 1];
+      else pay = ds0;
       if (refi && y === R) bal = refi.loan;
       ds.push(pay); balEnd.push(bal);
     }

@@ -92,6 +92,10 @@
   outside `DATE_MIN`–`DATE_MAX`, and redraws a re-rendering card only on blur; `dateIssues` warns on vehicle / LTEC
   dates before close or after the last cash date. A new date input: use `F(path, label, "date")` (never a raw input),
   add its check to `dateIssues`, and tests/web/date_entry.test.js shows how to type one by keyboard.
+- Debt and fees (#48, schema 12): `deal.debt_service_method` "io_then_amortizing" = interest only for `loan_io_years`,
+  then a level monthly payment over `loan_amort_years` (`loan_schedule` = `loanSchedule`; balance at sale and refi
+  payoff follow it). `deal.asset_mgmt_fee_pct_of_equity` adds a yearly fee on LP equity to the share of income.
+  Milano Flats (Redstone) is the worked example; defaults (method unchanged, 0%) leave other deals' results unchanged.
 - New deal: `python scripts/add_standard_cases.py <slug>` adds LTEC's Adjusted Base / Downside / Stress (derived from
   the sponsor case; defaults in `engine/standard_cases.json`), then tune them to the deal's diligence and source them.
   The quick checks need no setup; if the loan has a covenant (DSCR, debt yield), add it under `screens` with its source.

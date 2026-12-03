@@ -99,4 +99,10 @@ def randomized(base, seed):
             if ln["at_maturity"] == "forfeit":
                 ln.update({"forfeit_scope": rt.choice(["both", "capital", "promote"]), "forfeit_mode": rt.choice(["all", "pro_rata"]),
                            "own_capital": rt.choice(["forfeited", "kept"])})
+    rd = random.Random(seed + 104729)  # schema 12 (#48): IO-then-amortizing debt and an AM fee on equity, own stream
+    if rd.random() < 0.4:
+        d["debt_service_method"] = "io_then_amortizing"
+        d["loan_io_years"] = rd.choice([0, 1, 2, 3, 5, 10])
+        d["loan_amort_years"] = rd.choice([25, 30, 35])
+    d["asset_mgmt_fee_pct_of_equity"] = rd.choice([0.0, 0.0, 0.01, 0.015])
     return inp
